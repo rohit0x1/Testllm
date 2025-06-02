@@ -18,7 +18,6 @@ from game_constructor import (
     load_character_suggestion,
     start_game_with_settings,
 )
-import asyncio
 
 logger = logging.getLogger(__name__)
 
@@ -339,4 +338,4 @@ with gr.Blocks(
         outputs=[audio_out],
     )
 
-demo.launch()
+demo.launch(ssr_mode=False)

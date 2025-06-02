@@ -29,7 +29,7 @@ def create_llm(temperature: float = settings.temperature, top_p: float = setting
     
     _current_google_key_idx = (key_index_to_use + 1) % len(_google_api_keys_list)
     
-    logger.info(f"Using Google API key at index {key_index_to_use} (ending with ...{selected_api_key[-4:] if len(selected_api_key) > 4 else selected_api_key}) for round-robin.")
+    logger.debug(f"Using Google API key at index {key_index_to_use} (ending with ...{selected_api_key[-4:] if len(selected_api_key) > 4 else selected_api_key}) for round-robin.")
 
     return ChatGoogleGenerativeAI(
         model="gemini-2.5-flash-preview-05-20",
