@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 client = genai.Client(api_key=settings.gemini_api_key.get_secret_value(), http_options={'api_version': 'v1alpha'})
 audio_queue = queue.Queue(maxsize=1)
 
-async def generate_music(request: gr.Request, receive_audio):
+async def generate_music(request: gr.Request, music_tone: str, receive_audio):
       async with (
         client.aio.live.music.connect(model='models/lyria-realtime-exp') as session,
         asyncio.TaskGroup() as tg,
@@ -26,14 +26,14 @@ async def generate_music(request: gr.Request, receive_audio):
         # Send initial prompts and config
         await session.set_weighted_prompts(
           prompts=[
-            types.WeightedPrompt(text='The mysterious music of the forest', weight=1.0),
+            types.WeightedPrompt(text=music_tone, weight=1.0),
           ]
         )
         await session.set_music_generation_config(
           config=types.LiveMusicGenerationConfig(bpm=90, temperature=1.0)
         )
         await session.play()
-        logger.info(f"Started music generation for session {request.session_hash}")
+        logger.info(f"Started music generation for session {request.session_hash}, music tone: {music_tone}")
         sessions[request.session_hash] = session
         
 async def change_music_tone(request: gr.Request, new_tone):
@@ -65,9 +65,9 @@ async def receive_audio(session):
 
 sessions = {}
 
-async def start_music_generation(request: gr.Request):
+async def start_music_generation(request: gr.Request, music_tone: str):
     """Start the music generation in a separate thread."""
-    await generate_music(request, receive_audio)
+    await generate_music(request, music_tone, receive_audio)
     
 async def cleanup_music_session(request: gr.Request):
     if request.session_hash in sessions:

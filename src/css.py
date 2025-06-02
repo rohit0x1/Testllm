@@ -124,3 +124,25 @@ img {
     background: transparent !important;
 }
 """
+
+# CSS for the loading indicator
+loading_css_styles = """
+#loading-indicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8); /* Semi-transparent black */
+    /* When Gradio makes this gr.Column visible, it will set display:flex !important; (or similar). */
+    /* These properties will then apply to center the content of the Column: */
+    justify-content: center;
+    align-items: center;
+    z-index: 9999; /* Ensure it's on top */
+}
+#loading-indicator .loading-text { /* Style for the text inside */
+    color: white;
+    font-size: 2em;
+    text-align: center;
+}
+"""

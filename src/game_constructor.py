@@ -5,6 +5,8 @@ from game_setting import Character, GameSetting
 from game_state import story, state, get_current_scene
 from agent.llm_agent import process_user_input
 from images.image_generator import generate_image
+from audio.audio_generator import start_music_generation
+import asyncio
 
 # Predefined suggestions for demo
 SETTING_SUGGESTIONS = [
@@ -106,6 +108,7 @@ def save_game_config(
         return f"❌ Error saving configuration: {str(e)}"
 
 async def start_game_with_settings(
+    request: gr.Request,
     setting_desc: str,
     char_name: str,
     char_age: str,
@@ -119,6 +122,7 @@ async def start_game_with_settings(
     ):
         return (
             gr.update(visible=True),  # constructor_interface
+            gr.update(visible=False),  # loading indicator
             gr.update(visible=False),  # game_interface
             gr.update(
                 value="❌ Please fill in all fields before starting the game.",
@@ -155,8 +159,14 @@ NOTE FOR THE ASSISTANT: YOU HAVE TO GENERATE THE IMAGE FOR THE START SCENE.
 """
 
     response = await process_user_input(initial_story)
+    
+    music_tone = response.change_music.music_description
+    
+    if music_tone:
+        asyncio.create_task(start_music_generation(request, music_tone))
 
     img = "forest.jpg"
+    
     if response.change_scene.change_scene:
         img_path, _ = await generate_image(response.change_scene.scene_description)
         if img_path:
@@ -174,6 +184,7 @@ NOTE FOR THE ASSISTANT: YOU HAVE TO GENERATE THE IMAGE FOR THE START SCENE.
     scene_text, scene_image, scene_choices = get_current_scene()
 
     return (
+        gr.update(visible=False),  # loading indicator
         gr.update(visible=False),  # constructor_interface
         gr.update(visible=True),  # game_interface
         gr.update(visible=False),  # error_message

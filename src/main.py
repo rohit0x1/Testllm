@@ -1,8 +1,7 @@
 import gradio as gr
-from css import custom_css
+from css import custom_css, loading_css_styles
 from audio.audio_generator import (
     update_audio,
-    start_music_generation,
     change_music_tone,
     cleanup_music_session,
 )
@@ -25,8 +24,9 @@ logger = logging.getLogger(__name__)
 
 
 def return_to_constructor():
-    """Return to the game constructor interface"""
+    """Return to the game constructor interface, ensure loading is hidden."""
     return (
+        gr.update(visible=False),  # loading_indicator
         gr.update(visible=True),  # constructor_interface
         gr.update(visible=False),  # game_interface
         gr.update(visible=False),  # error_message
@@ -102,26 +102,42 @@ async def start_game_with_music(
     genre: str,
 ):
     """Start the game with custom settings and initialize music"""
+    yield (
+        gr.update(visible=True),  # loading indicator
+        gr.update(),  # constructor_interface
+        gr.update(),  # game_interface
+        gr.update(),  # error_message
+        gr.update(),
+        gr.update(),
+        gr.update(),  # game components unchanged
+    )
+
     # First, get the game interface updates
     result = await start_game_with_settings(
-        setting_desc, char_name, char_age, char_background, char_personality, genre
+        request,
+        setting_desc,
+        char_name,
+        char_age,
+        char_background,
+        char_personality,
+        genre,
     )
-    # If game is starting successfully (interface is switching), start music
-    if len(result) >= 2 and result[1].get(
-        "visible", False
-    ):  # game_interface becoming visible
-        asyncio.create_task(start_music_generation(request))
+    yield result
 
-    if state["scene"] in story and "music_tone" in story[state["scene"]]:
-        await change_music_tone(request, story[state["scene"]]["music_tone"])
-
-    return result
 
 with gr.Blocks(
-    theme="soft", title="Game Constructor & Visual Novel", css=custom_css
+    theme="soft",
+    title="Game Constructor & Visual Novel",
+    css=custom_css + loading_css_styles,
 ) as demo:
+    # Fullscreen Loading Indicator (hidden by default)
+    with gr.Column(visible=False, elem_id="loading-indicator") as loading_indicator:
+        gr.HTML("<div class='loading-text'>🚀 Starting your adventure...</div>")
+
     # Constructor Interface (visible by default)
-    with gr.Column(visible=True, elem_id="constructor-interface") as constructor_interface:
+    with gr.Column(
+        visible=True, elem_id="constructor-interface"
+    ) as constructor_interface:
         gr.Markdown("# 🎮 Interactive Game Constructor")
         gr.Markdown(
             "Create your own interactive story game by defining the setting, character, and genre!"
@@ -289,6 +305,7 @@ with gr.Blocks(
             genre_selection,
         ],
         outputs=[
+            loading_indicator,
             constructor_interface,
             game_interface,
             error_message,
@@ -301,7 +318,12 @@ with gr.Blocks(
     back_btn.click(
         fn=return_to_constructor,
         inputs=[],
-        outputs=[constructor_interface, game_interface, error_message],
+        outputs=[
+            loading_indicator,
+            constructor_interface,
+            game_interface,
+            error_message,
+        ],
     )
 
     game_choices.change(
