@@ -57,7 +57,7 @@ async def receive_audio(session):
             async for message in session.receive():
                 if message.server_content and message.server_content.audio_chunks:
                     audio_data = message.server_content.audio_chunks[0].data
-                    audio_queue.put(audio_data)
+                    await asyncio.to_thread(audio_queue.put, audio_data)
                 await asyncio.sleep(10**-12)
         except Exception as e:
             logger.error(f"Error in receive_audio: {e}")
