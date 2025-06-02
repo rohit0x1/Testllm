@@ -108,7 +108,7 @@ def save_game_config(
         return f"❌ Error saving configuration: {str(e)}"
 
 async def start_game_with_settings(
-    request: gr.Request,
+    user_hash: str,
     setting_desc: str,
     char_name: str,
     char_age: str,
@@ -160,10 +160,9 @@ NOTE FOR THE ASSISTANT: YOU HAVE TO GENERATE THE IMAGE FOR THE START SCENE.
 
     response = await process_user_input(initial_story)
     
-    music_tone = response.change_music.music_description
+    music_tone = response.change_music.music_description or "neutral"
     
-    if music_tone:
-        asyncio.create_task(start_music_generation(request, music_tone))
+    asyncio.create_task(start_music_generation(user_hash, music_tone))
 
     img = "forest.jpg"
     

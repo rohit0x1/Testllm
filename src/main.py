@@ -32,7 +32,7 @@ def return_to_constructor():
     )
 
 
-async def update_scene(request: gr.Request, choice):
+async def update_scene(user_hash: str, choice):
     logger.info(f"Updating scene with choice: {choice}")
     if isinstance(choice, str):
         old_scene = state["scene"]
@@ -61,7 +61,7 @@ async def update_scene(request: gr.Request, choice):
                 story[new_scene]["image"] = img_path
 
         if response.change_music.change_music:
-            await change_music_tone(request, response.change_music.music_description)
+            await change_music_tone(user_hash, response.change_music.music_description)
 
     scene = story[state["scene"]]
     return (
@@ -92,7 +92,7 @@ def update_preview(setting, name, age, background, personality, genre):
 
 
 async def start_game_with_music(
-    request: gr.Request,
+    user_hash: str,
     setting_desc: str,
     char_name: str,
     char_age: str,
@@ -113,7 +113,7 @@ async def start_game_with_music(
 
     # First, get the game interface updates
     result = await start_game_with_settings(
-        request,
+        user_hash,
         setting_desc,
         char_name,
         char_age,
@@ -132,6 +132,8 @@ with gr.Blocks(
     # Fullscreen Loading Indicator (hidden by default)
     with gr.Column(visible=False, elem_id="loading-indicator") as loading_indicator:
         gr.HTML("<div class='loading-text'>🚀 Starting your adventure...</div>")
+        
+    local_storage = gr.BrowserState(str(uuid.uuid4()), "user_hash")
 
     # Constructor Interface (visible by default)
     with gr.Column(
@@ -296,6 +298,7 @@ with gr.Blocks(
     start_btn.click(
         fn=start_game_with_music,
         inputs=[
+            local_storage,
             setting_description,
             char_name,
             char_age,
@@ -327,14 +330,14 @@ with gr.Blocks(
 
     game_choices.change(
         fn=update_scene,
-        inputs=[game_choices],
+        inputs=[local_storage, game_choices],
         outputs=[game_text, game_image, game_choices],
     )
 
     demo.unload(cleanup_music_session)
     demo.load(
         fn=update_audio,
-        inputs=None,
+        inputs=[local_storage],
         outputs=[audio_out],
     )
 
