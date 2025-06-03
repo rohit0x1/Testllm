@@ -5,7 +5,6 @@ from config import settings
 import wave
 import queue
 import logging
-import gradio as gr
 import io
 import time
 
