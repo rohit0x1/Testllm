@@ -24,6 +24,8 @@ async def generate_image(prompt: str) -> tuple[str, str] | None:
     # Ensure the generated/images directory exists
     output_dir = "generated/images"
     os.makedirs(output_dir, exist_ok=True)
+    
+    logger.info(f"Generating image with prompt: {prompt}")
 
     try:
         response = await client.models.generate_content(
@@ -37,9 +39,7 @@ async def generate_image(prompt: str) -> tuple[str, str] | None:
         # Process the response parts
         image_saved = False
         for part in response.candidates[0].content.parts:
-            if part.text is not None:
-                logger.info(f"Generated text: {part.text}")
-            elif part.inline_data is not None:
+            if part.inline_data is not None:
                 # Create a filename with timestamp
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 filename = f"gemini_{timestamp}.png"
@@ -102,9 +102,7 @@ async def modify_image(image_path: str, modification_prompt: str) -> str | None:
         # Process the response parts
         image_saved = False
         for part in response.candidates[0].content.parts:
-            if part.text is not None:
-                logger.info(f"Generated text: {part.text}")
-            elif part.inline_data is not None:
+            if part.inline_data is not None:
                 # Create a filename with timestamp
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 filename = f"gemini_modified_{timestamp}.png"

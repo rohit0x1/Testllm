@@ -18,6 +18,7 @@ from game_constructor import (
     load_character_suggestion,
     start_game_with_settings,
 )
+import asyncio
 
 logger = logging.getLogger(__name__)
 
@@ -54,14 +55,17 @@ async def update_scene(user_hash: str, choice):
         story[new_scene]["choices"] = [
             option.option_description for option in response.player_options
         ]
-
-        if response.change_scene.change_scene:
-            img_path, _ = await generate_image(response.change_scene.scene_description)
+        
+        # run both tasks in parallel
+        img_res, _ = await asyncio.gather(
+            generate_image(response.change_scene.scene_description) if response.change_scene.change_scene else asyncio.sleep(0),
+            change_music_tone(user_hash, response.change_music.music_description) if response.change_music.change_music else asyncio.sleep(0)
+        )
+        
+        if img_res and response.change_scene.change_scene:
+            img_path, _ = img_res
             if img_path:
                 story[new_scene]["image"] = img_path
-
-        if response.change_music.change_music:
-            await change_music_tone(user_hash, response.change_music.music_description)
 
     scene = story[state["scene"]]
     return (
