@@ -7,7 +7,7 @@ from audio.audio_generator import (
 )
 import logging
 from agent.llm_agent import process_user_input
-from images.image_generator import generate_image
+from images.image_generator import modify_image
 import uuid
 from game_state import story, state
 from game_constructor import (
@@ -19,6 +19,8 @@ from game_constructor import (
     start_game_with_settings,
 )
 import asyncio
+from game_setting import get_user_story
+from config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -43,29 +45,53 @@ async def update_scene(user_hash: str, choice):
         }
         state["scene"] = new_scene
 
-        user_story = f"""Current scene description:
-            {story[old_scene]["text"]}
-            User's choice: {choice}
-        """
+        user_story = get_user_story(
+            story[old_scene]["text"], story[old_scene]["img_description"], choice
+        )
 
-        response = await process_user_input(user_story)
+        response = await (
+            story[old_scene]["choices"][choice] or process_user_input(user_story)
+        )
 
         story[new_scene]["text"] = response.game_message
 
-        story[new_scene]["choices"] = [
-            option.option_description for option in response.player_options
-        ]
-        
+        story[new_scene]["choices"] = {
+            option.option_description: asyncio.create_task(
+                process_user_input(
+                    get_user_story(
+                        response.game_message,
+                        response.change_scene.scene_description,
+                        option.option_description,
+                    )
+                )
+            )
+            if settings.pregenerate_next_scene
+            else None
+            for option in response.player_options
+        }
+
+        img_task = None
+        # always modify the image to avoid hallucinations in which image is being generated in entirely different style
+        if (
+            response.change_scene.change_scene == "change_completely"
+            or response.change_scene.change_scene == "modify"
+        ):
+            img_task = modify_image(
+                story[old_scene]["image"], response.change_scene.scene_description
+            )
+        else:
+            img_task = asyncio.sleep(0)
+
         # run both tasks in parallel
         img_res, _ = await asyncio.gather(
-            generate_image(response.change_scene.scene_description) if response.change_scene.change_scene else asyncio.sleep(0),
-            change_music_tone(user_hash, response.change_music.music_description) if response.change_music.change_music else asyncio.sleep(0)
+            img_task, change_music_tone(user_hash, response.music_prompt)
         )
-        
+
         if img_res and response.change_scene.change_scene:
-            img_path, _ = img_res
+            img_path, img_description = img_res
             if img_path:
                 story[new_scene]["image"] = img_path
+                story[new_scene]["img_description"] = img_description
 
     scene = story[state["scene"]]
     return (
@@ -136,7 +162,7 @@ with gr.Blocks(
     # Fullscreen Loading Indicator (hidden by default)
     with gr.Column(visible=False, elem_id="loading-indicator") as loading_indicator:
         gr.HTML("<div class='loading-text'>🚀 Starting your adventure...</div>")
-        
+
     local_storage = gr.BrowserState(str(uuid.uuid4()), "user_hash")
 
     # Constructor Interface (visible by default)

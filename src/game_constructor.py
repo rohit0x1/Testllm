@@ -1,12 +1,14 @@
 import gradio as gr
 import json
 import uuid
-from game_setting import Character, GameSetting
+from game_setting import Character, GameSetting, get_user_story
 from game_state import story, state, get_current_scene
 from agent.llm_agent import process_user_input
 from images.image_generator import generate_image
 from audio.audio_generator import start_music_generation
 import asyncio
+from config import settings
+
 
 # Predefined suggestions for demo
 SETTING_SUGGESTIONS = [
@@ -107,6 +109,7 @@ def save_game_config(
     except Exception as e:
         return f"❌ Error saving configuration: {str(e)}"
 
+
 async def start_game_with_settings(
     user_hash: str,
     setting_desc: str,
@@ -155,27 +158,41 @@ Genre: {game_setting.genre}
 
 You find yourself at the beginning of your adventure. The world around you feels alive with possibilities. What do you choose to do first?
 
-NOTE FOR THE ASSISTANT: YOU HAVE TO GENERATE THE IMAGE FOR THE START SCENE.
+NOTE FOR THE ASSISTANT: YOU HAVE TO GENERATE A NEW IMAGE FOR THE START SCENE.
 """
 
     response = await process_user_input(initial_story)
-    
-    music_tone = response.change_music.music_description or "neutral"
-    
+
+    music_tone = response.music_prompt
+
     asyncio.create_task(start_music_generation(user_hash, music_tone))
 
     img = "forest.jpg"
-    
-    if response.change_scene.change_scene:
-        img_path, _ = await generate_image(response.change_scene.scene_description)
-        if img_path:
-            img = img_path
+    img_description = ""
+
+    img_path, img_description = await generate_image(
+        response.change_scene.scene_description
+    )
+    if img_path:
+        img = img_path
 
     story["start"] = {
         "text": response.game_message,
         "image": img,
-        "choices": [option.option_description for option in response.player_options],
-        "music_tone": response.change_music.music_description,
+        "choices": {
+            option.option_description: asyncio.create_task(
+                process_user_input(
+                    get_user_story(
+                        response.game_message,
+                        response.change_scene.scene_description,
+                        option.option_description,
+                    )
+                )
+            ) if settings.pregenerate_next_scene else None
+            for option in response.player_options
+        },
+        "music_tone": response.music_prompt,
+        "img_description": img_description,
     }
     state["scene"] = "start"
 
