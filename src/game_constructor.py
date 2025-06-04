@@ -5,6 +5,8 @@ from game_setting import Character, GameSetting, get_user_story
 from game_state import story, state, get_current_scene
 from agent.llm_agent import process_user_input
 from images.image_generator import generate_image
+from game_setting import Character, GameSetting
+from agent.runner import process_step
 from audio.audio_generator import start_music_generation
 import asyncio
 from config import settings
@@ -144,60 +146,22 @@ async def start_game_with_settings(
     )
 
     game_setting = GameSetting(character=character, setting=setting_desc, genre=genre)
+    
+    asyncio.create_task(start_music_generation(user_hash, "neutral"))
 
-    # Initialize the game story with the custom settings
-    initial_story = f"""Welcome to your story, {game_setting.character.name}!
-
-Setting: {game_setting.setting}
-
-You are {game_setting.character.name}, a {game_setting.character.age}-year-old character. {game_setting.character.background}
-
-Your personality: {game_setting.character.personality}
-
-Genre: {game_setting.genre}
-
-You find yourself at the beginning of your adventure. The world around you feels alive with possibilities. What do you choose to do first?
-
-NOTE FOR THE ASSISTANT: YOU HAVE TO GENERATE A NEW IMAGE FOR THE START SCENE.
-"""
-
-    response = await process_user_input(initial_story)
-
-    music_tone = response.music_prompt
-
-    asyncio.create_task(start_music_generation(user_hash, music_tone))
-
-    img = "forest.jpg"
-    img_description = ""
-
-    img_path, img_description = await generate_image(
-        response.change_scene.scene_description
+    # Запускаем LLM-граф для инициализации истории
+    result = await process_step(
+        user_hash=user_hash,
+        step="start",
+        setting=game_setting.setting,
+        character=game_setting.character.model_dump(),
+        genre=game_setting.genre,
     )
-    if img_path:
-        img = img_path
 
-    story["start"] = {
-        "text": response.game_message,
-        "image": img,
-        "choices": {
-            option.option_description: asyncio.create_task(
-                process_user_input(
-                    get_user_story(
-                        response.game_message,
-                        response.change_scene.scene_description,
-                        option.option_description,
-                    )
-                )
-            ) if settings.pregenerate_next_scene else None
-            for option in response.player_options
-        },
-        "music_tone": response.music_prompt,
-        "img_description": img_description,
-    }
-    state["scene"] = "start"
-
-    # Get the current scene data
-    scene_text, scene_image, scene_choices = get_current_scene()
+    scene = result["scene"]
+    scene_text = scene["description"]
+    scene_image = scene.get("image", "")
+    scene_choices = [ch["text"] for ch in scene.get("choices", [])]
 
     return (
         gr.update(visible=False),  # loading indicator

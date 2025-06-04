@@ -5,7 +5,7 @@ import logging
 from agent.image_agent import ChangeScene
 import asyncio
 from agent.music_agent import generate_music_prompt
-from agent.image_agent import generate_scene_image
+from agent.image_agent import generate_image_prompt
 import uuid
 
 logger = logging.getLogger(__name__)
@@ -57,7 +57,7 @@ async def process_user_input(input: str) -> MultiAgentResponse:
 
     music_prompt_task = generate_music_prompt(current_state, request_id)
     
-    change_scene_task = generate_scene_image(current_state, request_id)
+    change_scene_task = generate_image_prompt(current_state, request_id)
     
     music_prompt, change_scene = await asyncio.gather(music_prompt_task, change_scene_task)
 
