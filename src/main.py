@@ -2,14 +2,11 @@ import gradio as gr
 from css import custom_css, loading_css_styles
 from audio.audio_generator import (
     update_audio,
-    change_music_tone,
     cleanup_music_session,
 )
 import logging
-from agent.llm_agent import process_user_input
-from images.image_generator import generate_image
+from agent.runner import process_step
 import uuid
-from game_state import story, state
 from game_constructor import (
     SETTING_SUGGESTIONS,
     CHARACTER_SUGGESTIONS,
@@ -18,61 +15,53 @@ from game_constructor import (
     load_character_suggestion,
     start_game_with_settings,
 )
-import asyncio
 
 logger = logging.getLogger(__name__)
 
 
-def return_to_constructor():
-    """Return to the game constructor interface, ensure loading is hidden."""
+async def return_to_constructor(user_hash: str):
+    """Return to the constructor and reset user state and audio."""
+    from agent.state import reset_user_state
+
+    reset_user_state(user_hash)
+    await cleanup_music_session(user_hash)
+    # Generate a new hash to avoid stale state
+    new_hash = str(uuid.uuid4())
     return (
         gr.update(visible=False),  # loading_indicator
         gr.update(visible=True),  # constructor_interface
         gr.update(visible=False),  # game_interface
         gr.update(visible=False),  # error_message
+        gr.update(value=new_hash),  # local_storage
     )
 
 
 async def update_scene(user_hash: str, choice):
     logger.info(f"Updating scene with choice: {choice}")
-    if isinstance(choice, str):
-        old_scene = state["scene"]
-        new_scene = str(uuid.uuid4())
-        story[new_scene] = {
-            **story[old_scene],
-        }
-        state["scene"] = new_scene
+    if not isinstance(choice, str):
+        return gr.update(), gr.update(), gr.update()
 
-        user_story = f"""Current scene description:
-            {story[old_scene]["text"]}
-            User's choice: {choice}
-        """
+    result = await process_step(
+        user_hash=user_hash,
+        step="choose",
+        choice_text=choice,
+    )
 
-        response = await process_user_input(user_story)
-
-        story[new_scene]["text"] = response.game_message
-
-        story[new_scene]["choices"] = [
-            option.option_description for option in response.player_options
-        ]
-        
-        # run both tasks in parallel
-        img_res, _ = await asyncio.gather(
-            generate_image(response.change_scene.scene_description) if response.change_scene.change_scene else asyncio.sleep(0),
-            change_music_tone(user_hash, response.change_music.music_description) if response.change_music.change_music else asyncio.sleep(0)
+    if result.get("game_over"):
+        ending = result["ending"]
+        ending_text = ending.get("description") or ending.get("condition", "")
+        return (
+            gr.update(value=ending_text),
+            gr.update(value=None),
+            gr.Radio(choices=[], label="", value=None),
         )
-        
-        if img_res and response.change_scene.change_scene:
-            img_path, _ = img_res
-            if img_path:
-                story[new_scene]["image"] = img_path
 
-    scene = story[state["scene"]]
+    scene = result["scene"]
     return (
-        scene["text"],
-        scene["image"],
+        scene["description"],
+        scene.get("image", ""),
         gr.Radio(
-            choices=scene["choices"],
+            choices=[ch["text"] for ch in scene.get("choices", [])],
             label="What do you choose?",
             value=None,
             elem_classes=["choice-buttons"],
@@ -235,8 +224,12 @@ with gr.Blocks(
         gr.Markdown("# 🎮 Your Interactive Story")
 
         with gr.Row():
-            back_btn = gr.Button("⬅️ Back to Constructor", variant="secondary")
             gr.Markdown("### Playing your custom game!")
+        back_btn = gr.Button(
+            "⬅️ Back to Constructor",
+            variant="secondary",
+            elem_id="back-btn",
+        )
 
         # Audio component for background music
         audio_out = gr.Audio(
@@ -323,12 +316,13 @@ with gr.Blocks(
 
     back_btn.click(
         fn=return_to_constructor,
-        inputs=[],
+        inputs=[local_storage],
         outputs=[
             loading_indicator,
             constructor_interface,
             game_interface,
             error_message,
+            local_storage,
         ],
     )
 
