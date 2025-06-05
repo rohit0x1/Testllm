@@ -115,7 +115,6 @@ async def generate_scene_image(
         state = get_user_state(user_hash)
         if scene_id in state.scenes:
             state.scenes[scene_id].image = image_path
-        state.assets[scene_id] = image_path
         set_user_state(user_hash, state)
         return image_path
     except Exception as exc:  # noqa: BLE001
