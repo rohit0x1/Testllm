@@ -60,7 +60,7 @@ async def node_init_game(state: GraphState) -> GraphState:
     first_scene = await generate_scene.ainvoke(
         {"user_hash": state.user_hash, "last_choice": "start"}
     )
-    change_scene = await generate_image_prompt(first_scene["description"], state.user_hash)
+    change_scene = await generate_image_prompt(state.user_hash, first_scene["description"])
     logger.info(f"Change scene: {change_scene}")
     await generate_scene_image.ainvoke(
         {
@@ -94,7 +94,7 @@ async def node_player_step(state: GraphState) -> GraphState:
                 "last_choice": state.choice_text,
             }
         )
-        change_scene = await generate_image_prompt(next_scene["description"], state.user_hash)
+        change_scene = await generate_image_prompt(state.user_hash, next_scene["description"])
         current_image = None
         if scene_id and scene_id in user_state.scenes:
             current_image = user_state.scenes[scene_id].image
@@ -107,8 +107,9 @@ async def node_player_step(state: GraphState) -> GraphState:
                 "change_scene": change_scene,
             }
         )
-        music_task = change_music_tone(state.user_hash, next_scene["music"])
-        await asyncio.gather(image_task, music_task)
+        music_task = generate_music_prompt(next_scene["description"])
+        _, music_prompt = await asyncio.gather(image_task, music_task)
+        asyncio.create_task(change_music_tone(state.user_hash, music_prompt))
         state.scene = next_scene
     return state
 

@@ -2,6 +2,8 @@ from pydantic import BaseModel, Field
 from typing import Literal, Optional
 from agent.llm import create_light_llm
 from langchain_core.messages import SystemMessage, HumanMessage
+from agent.state import get_user_state, set_user_state
+from agent.prompts import GAME_STATE_PROMPT
 import logging
 
 logger = logging.getLogger(__name__)
@@ -66,12 +68,24 @@ class ChangeScene(BaseModel):
 
 image_prompt_generator_llm = create_light_llm(0.1).with_structured_output(ChangeScene)
 
-async def generate_image_prompt(scene_description: str, request_id: str) -> ChangeScene:
+async def generate_image_prompt(user_hash: str, scene_description: str) -> ChangeScene:
     """
     Generates a detailed image prompt string based on a scene description.
     This prompt is intended for use with an AI image generation model.
     """
     logger.info(f"Generating image prompt for the current scene: {request_id}")
+
+    state = get_user_state(user_hash)
+    scene = GAME_STATE_PROMPT.format(
+        lore=state.story_frame.lore,
+        goal=state.story_frame.goal,
+        milestones=",".join(m.id for m in state.story_frame.milestones),
+        endings=",".join(e.id for e in state.story_frame.endings),
+        history="; ".join(f"{c.scene_id}:{c.choice_text}" for c in state.user_choices),
+        last_choice=last_choice,
+        scene_description=scene_description
+    )
+
     response = await image_prompt_generator_llm.ainvoke(
         [
             SystemMessage(content=IMAGE_GENERATION_SYSTEM_PROMPT),

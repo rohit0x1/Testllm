@@ -13,6 +13,22 @@ Return ONLY a JSON object with:
 Translate the lore, goal, milestones and endings to the language which is used in the game and setting description.
 """
 
+GAME_STATE_PROMPT = """
+---Game Settings START---
+Lore: {lore}
+Goal: {goal}
+Milestones: {milestones}
+Endings: {endings}
+---Game Settings END---
+
+---User's actions START---
+History: {history}
+Last choice: {last_choice}
+---User's actions END---
+
+Game response to user's action: {scene_description}
+"""
+
 SCENE_PROMPT = """You are an AI agent for a visual novel game. 
 Your role is to process incoming data and generate the next scene description and choices.
 Translate the scene description and choices into a language which is used in the Game Settings.

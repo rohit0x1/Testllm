@@ -56,7 +56,7 @@ async def process_step(
         ending_desc = ending_info.get("description") or ending_info.get(
             "condition", ""
         )
-        change_scene = await generate_image_prompt(ending_desc, user_hash)
+        change_scene = await generate_image_prompt(user_hash, ending_desc)
         if change_scene.change_scene == "no_change":
             change_scene.change_scene = "change_completely"
             if not change_scene.scene_description:

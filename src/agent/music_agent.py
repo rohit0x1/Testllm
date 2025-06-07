@@ -1,7 +1,9 @@
 from pydantic import BaseModel
 from agent.llm import create_light_llm
+from agent.prompts import GAME_STATE_PROMPT
 from langchain_core.messages import SystemMessage, HumanMessage
 import logging
+from agent.state import get_user_state, set_user_state
 
 logger = logging.getLogger(__name__)
 
@@ -38,10 +40,22 @@ class MusicPrompt(BaseModel):
 llm = create_light_llm(0.1).with_structured_output(MusicPrompt)
 
 
-async def generate_music_prompt(scene_description: str, request_id: str) -> str:
-    logger.info(f"Generating music prompt for the current scene: {request_id}")
-    response = await llm.ainvoke(
-        [SystemMessage(content=system_prompt), HumanMessage(content=scene_description)]
+async def generate_music_prompt(user_hash: str, scene_description: str) -> str:
+    logger.info(f"Generating music prompt for the current scene: {scene_description}")
+
+    state = get_user_state(user_hash)
+    scene = GAME_STATE_PROMPT.format(
+        lore=state.story_frame.lore,
+        goal=state.story_frame.goal,
+        milestones=",".join(m.id for m in state.story_frame.milestones),
+        endings=",".join(e.id for e in state.story_frame.endings),
+        history="; ".join(f"{c.scene_id}:{c.choice_text}" for c in state.user_choices),
+        last_choice=last_choice,
+        scene_description=scene_description
     )
-    logger.info(f"Music prompt generated: {request_id}")
+    
+    response = await llm.ainvoke(
+        [SystemMessage(content=system_prompt), HumanMessage(content=scene)]
+    )
+    logger.info(f"Music prompt generated")
     return response.prompt
