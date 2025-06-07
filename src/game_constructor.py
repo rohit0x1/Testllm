@@ -8,6 +8,7 @@ from images.image_generator import generate_image
 from game_setting import Character, GameSetting
 from agent.runner import process_step
 from audio.audio_generator import start_music_generation, change_music_tone
+from agent.music_agent import generate_music_prompt
 import asyncio
 from config import settings
 
