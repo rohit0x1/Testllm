@@ -9,8 +9,8 @@ Return ONLY a JSON object with:
 - goal: main player objective
 - milestones: 2-4 key events (id, description)
 - endings: good/bad endings (id, type, condition, description)
-Translate the lore, goal, milestones and endings into
-a language of setting language.
+
+Translate the lore, goal, milestones and endings to the language which is used in the game and setting description.
 """
 
 SCENE_PROMPT = """
@@ -21,8 +21,8 @@ Milestones: {milestones}
 Endings: {endings}
 History: {history}
 Last choice: {last_choice}
-The scene description must be 2-3 sentences and no more than 50 words.
-Each choice text must be concise, up to 7 words.
+The scene description must be 2-5 sentences and no more than 150 words.
+Each choice text must be concise, up to 10 words.
 Respond ONLY with JSON containing:
 - description: short summary of the scene
 - choices: exactly two dicts {{"text": ..., "next_scene_short_desc": ...}}
