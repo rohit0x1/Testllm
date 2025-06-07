@@ -40,7 +40,7 @@ class MusicPrompt(BaseModel):
 llm = create_light_llm(0.1).with_structured_output(MusicPrompt)
 
 
-async def generate_music_prompt(user_hash: str, scene_description: str) -> str:
+async def generate_music_prompt(user_hash: str, scene_description: str, last_choice = "No choice yet") -> str:
     logger.info(f"Generating music prompt for the current scene: {scene_description}")
 
     state = get_user_state(user_hash)

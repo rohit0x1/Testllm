@@ -68,7 +68,7 @@ class ChangeScene(BaseModel):
 
 image_prompt_generator_llm = create_light_llm(0.1).with_structured_output(ChangeScene)
 
-async def generate_image_prompt(user_hash: str, scene_description: str) -> ChangeScene:
+async def generate_image_prompt(user_hash: str, scene_description: str, last_choice = "No choice yet") -> ChangeScene:
     """
     Generates a detailed image prompt string based on a scene description.
     This prompt is intended for use with an AI image generation model.
