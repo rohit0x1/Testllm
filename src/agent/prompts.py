@@ -13,20 +13,27 @@ Return ONLY a JSON object with:
 Translate the lore, goal, milestones and endings to the language which is used in the game and setting description.
 """
 
-SCENE_PROMPT = """
-Using the provided lore and history, generate the next scene.
+SCENE_PROMPT = """You are an AI agent for a visual novel game. 
+Your role is to process incoming data and generate the next scene description and choices.
+Translate the scene description and choices into a language which is used in the Game Settings.
+
+---Game Settings START---
 Lore: {lore}
 Goal: {goal}
 Milestones: {milestones}
 Endings: {endings}
+---Game Settings END---
+
+---User's actions START---
 History: {history}
 Last choice: {last_choice}
+---User's actions END---
+
 The scene description must be 2-5 sentences and no more than 150 words.
-Each choice text must be concise, up to 10 words.
+Each choice text must be concise, up to 12 words.
 Respond ONLY with JSON containing:
-- description: short summary of the scene
+- description: current scene description based on the user's actions and the game settings
 - choices: exactly two dicts {{"text": ..., "next_scene_short_desc": ...}}
-Translate the scene description and choices into a language of lore language.
 """
 
 ENDING_CHECK_PROMPT = """
