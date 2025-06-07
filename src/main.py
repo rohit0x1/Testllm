@@ -44,7 +44,7 @@ async def return_to_constructor(user_hash: str):
 async def update_scene(user_hash: str, choice):
     logger.info(f"Updating scene with choice: {choice}")
     if not isinstance(choice, str):
-        return gr.update(), gr.update(), gr.update()
+        return gr.update(), gr.update(), gr.update(), gr.update()
 
     result = await process_step(
         user_hash=user_hash,
@@ -54,11 +54,15 @@ async def update_scene(user_hash: str, choice):
 
     if result.get("game_over"):
         ending = result["ending"]
-        ending_text = ending.get("description") or ending.get("condition", "")
+        ending_text = (
+            ending.get("description") or ending.get("condition", "")
+        ) + "\n[THE END]"
+        ending_image = result.get("image")
         return (
             gr.update(value=ending_text),
-            gr.update(value=None),
-            gr.Radio(choices=[], label="", value=None),
+            gr.update(value=ending_image),
+            gr.Radio(choices=[], label="", value=None, visible=False),
+            gr.update(value="", visible=False),
         )
 
     scene = result["scene"]
@@ -67,10 +71,11 @@ async def update_scene(user_hash: str, choice):
         scene.get("image", ""),
         gr.Radio(
             choices=[ch["text"] for ch in scene.get("choices", [])],
-            label="What do you choose?",
+            label="What do you choose? (select an option or write your own)",
             value=None,
             elem_classes=["choice-buttons"],
         ),
+        gr.update(value=""),
     )
 
 
@@ -107,6 +112,7 @@ async def start_game_with_music(
         gr.update(),
         gr.update(),
         gr.update(),  # game components unchanged
+        gr.update(),  # custom choice unchanged
     )
 
     # First, get the game interface updates
@@ -254,12 +260,20 @@ with gr.Blocks(
                 elem_classes=["narrative-text"],
                 lines=3,
             )
-            game_choices = gr.Radio(
-                choices=[],
-                label="What do you choose?",
-                value=None,
-                elem_classes=["choice-buttons"],
-            )
+            with gr.Column(elem_classes=["choice-area"]):
+                game_choices = gr.Radio(
+                    choices=[],
+                    label="What do you choose? (select an option or write your own)",
+                    value=None,
+                    elem_classes=["choice-buttons"],
+                )
+                custom_choice = gr.Textbox(
+                    label="",
+                    show_label=False,
+                    placeholder="Type your option and press Enter",
+                    lines=1,
+                    elem_classes=["choice-input"],
+                )
 
     # Event handlers for constructor interface
     setting_suggestions.change(
@@ -316,6 +330,7 @@ with gr.Blocks(
             game_text,
             game_image,
             game_choices,
+            custom_choice,
         ],
     )
 
@@ -334,7 +349,13 @@ with gr.Blocks(
     game_choices.change(
         fn=update_scene,
         inputs=[local_storage, game_choices],
-        outputs=[game_text, game_image, game_choices],
+        outputs=[game_text, game_image, game_choices, custom_choice],
+    )
+
+    custom_choice.submit(
+        fn=update_scene,
+        inputs=[local_storage, custom_choice],
+        outputs=[game_text, game_image, game_choices, custom_choice],
     )
 
     demo.unload(cleanup_music_session)

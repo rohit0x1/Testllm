@@ -1,6 +1,6 @@
-# Custom CSS for fullscreen image with overlay
+# Custom CSS for fullscreen image with overlay and styled form components
 custom_css = """
-/* Make the image container fullscreen */
+/* -------- FULLSCREEN BACKGROUND & NARRATIVE -------- */
 .image-container {
     position: fixed !important;
     top: 0 !important;
@@ -9,26 +9,28 @@ custom_css = """
     height: 100vh !important;
     z-index: 1 !important;
 }
-
 .image-container img {
     width: 100vw !important;
     height: 100vh !important;
     object-fit: cover !important;
 }
 
-/* Style the overlay content */
 .overlay-content {
     position: fixed !important;
     bottom: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    background: linear-gradient(transparent, rgba(0,0,0,0.8)) !important;
+    background: linear-gradient(
+        transparent, rgba(0,0,0,0.8)
+    ) !important;
     padding: 40px 20px 20px !important;
     z-index: 10 !important;
     color: white !important;
 }
+.overlay-content .form {
+    background: transparent !important;
+}
 
-/* Style the narrative text */
 .narrative-text {
     background: rgba(0,0,0,0.7) !important;
     border: none !important;
@@ -39,11 +41,6 @@ custom_css = """
     border-radius: 10px !important;
     margin-bottom: 10px !important;
 }
-
-img {
-    pointer-events: none;
-}
-
 .narrative-text textarea {
     background: transparent !important;
     border: none !important;
@@ -52,83 +49,89 @@ img {
     font-size: 15px !important;
     resize: none !important;
 }
+img {
+    pointer-events: none;
+}
 
-/* Style the choice buttons */
-.choice-buttons {
+/* -------- CHOICE SECTION -------- */
+.choice-area {
     background: rgba(0,0,0,0.7) !important;
     border-radius: 10px !important;
     padding: 10px !important;
 }
 
-.choice-buttons label {
-    color: white !important;
-    font-size: 14px !important;
-}
-
-/* Fix radio button backgrounds */
-.choice-buttons input[type="radio"] {
+.choice-buttons {
     background: transparent !important;
-    border: 2px solid white !important;
+    border-radius: 10px !important;
+    padding: 10px !important;
 }
-
-.choice-buttons input[type="radio"]:checked {
-    background: white !important;
-}
-
-.choice-buttons .form-radio {
-    background: transparent !important;
-}
-
-/* Style radio button containers */
-.choice-buttons > div {
-    background: transparent !important;
-}
-
+.choice-buttons > div,
 .choice-buttons fieldset {
     background: transparent !important;
     border: none !important;
 }
-
-/* Remove any remaining white backgrounds */
+.choice-buttons label,
+.choice-buttons label span {
+    color: white !important;
+    font-size: 14px !important;
+}
+.choice-buttons input[type="radio"] {
+    background: transparent !important;
+    border: 2px solid white !important;
+}
+.choice-buttons input[type="radio"]:checked {
+    background: white !important;
+}
+.choice-buttons .form-radio {
+    background: transparent !important;
+}
 .choice-buttons * {
     background-color: transparent !important;
 }
-
 .choice-buttons input {
     background-color: transparent !important;
     border: 1px solid rgba(255,255,255,0.5) !important;
     color: white !important;
 }
 
-.choice-buttons label span {
+/* Bold legend/label, no background */
+.choice-area .form-label,
+.choice-area legend {
+    background: transparent !important;
     color: white !important;
+    border: none !important;
 }
 
-/* Hide gradio header and footer */
-.gradio-header, .gradio-footer {
+/* -------- CUSTOM INPUT FIELD -------- */
+.choice-input textarea {
+    background: transparent !important;
+    border: none !important;
+    color: white !important;
+    border-radius: 10px !important;
+    outline: none !important;
+    box-shadow: none !important;
+    font-size: 15px !important;
+    padding: 10px !important;
+}
+.choice-input {
+    background: none !important;
+    margin-top: 10px !important;
+}
+
+/* -------- UI MISCELLANEOUS -------- */
+.gradio-header,
+.gradio-footer {
     display: none !important;
 }
-
-/* Hide image control buttons using correct DOM selector */
-.image-container .icon-button-wrapper {
-    display: none !important;
-}
-
+.image-container .icon-button-wrapper,
 .image-container .icon-buttons {
     display: none !important;
 }
-
-/* Position the back button in the top-right corner */
 #back-btn {
     position: fixed !important;
     top: 10px !important;
     right: 10px !important;
     z-index: 20 !important;
-}
-
-/* Make form element transparent */
-.overlay-content .form {
-    background: transparent !important;
 }
 """
 
@@ -140,14 +143,12 @@ loading_css_styles = """
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.8); /* Semi-transparent black */
-    /* When Gradio makes this gr.Column visible, it will set display:flex !important; (or similar). */
-    /* These properties will then apply to center the content of the Column: */
+    background-color: rgba(0, 0, 0, 0.8);
     justify-content: center;
     align-items: center;
-    z-index: 9999; /* Ensure it's on top */
+    z-index: 9999;
 }
-#loading-indicator .loading-text { /* Style for the text inside */
+#loading-indicator .loading-text {
     color: white;
     font-size: 2em;
     text-align: center;
