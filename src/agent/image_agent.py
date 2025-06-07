@@ -73,7 +73,7 @@ async def generate_image_prompt(user_hash: str, scene_description: str) -> Chang
     Generates a detailed image prompt string based on a scene description.
     This prompt is intended for use with an AI image generation model.
     """
-    logger.info(f"Generating image prompt for the current scene: {request_id}")
+    logger.info(f"Generating image prompt for the current scene: {scene_description}")
 
     state = get_user_state(user_hash)
     scene = GAME_STATE_PROMPT.format(
@@ -89,8 +89,8 @@ async def generate_image_prompt(user_hash: str, scene_description: str) -> Chang
     response = await image_prompt_generator_llm.ainvoke(
         [
             SystemMessage(content=IMAGE_GENERATION_SYSTEM_PROMPT),
-            HumanMessage(content=scene_description),
+            HumanMessage(content=scene),
         ]
     )
-    logger.info(f"Image prompt generated: {request_id}")
+    logger.info(f"Image prompt generated")
     return response

@@ -7,7 +7,7 @@ from agent.llm_agent import process_user_input
 from images.image_generator import generate_image
 from game_setting import Character, GameSetting
 from agent.runner import process_step
-from audio.audio_generator import start_music_generation
+from audio.audio_generator import start_music_generation, change_music_tone
 import asyncio
 from config import settings
 
@@ -163,6 +163,9 @@ async def start_game_with_settings(
     scene_text = scene["description"]
     scene_image = scene.get("image", "")
     scene_choices = [ch["text"] for ch in scene.get("choices", [])]
+
+    music_prompt = await generate_music_prompt(user_hash, scene_text)
+    asyncio.create_task(change_music_tone(user_hash, music_prompt))
 
     return (
         gr.update(visible=False),  # loading indicator
