@@ -17,7 +17,7 @@ from agent.models import (
     UserChoice,
 )
 from agent.prompts import ENDING_CHECK_PROMPT, SCENE_PROMPT, STORY_FRAME_PROMPT
-from agent.state import get_user_state, set_user_state
+from agent.redis_state import get_user_state, set_user_state
 from images.image_generator import modify_image, generate_image
 from agent.image_agent import ChangeScene
 

@@ -14,7 +14,7 @@ from agent.tools import (
     generate_story_frame,
     update_state_with_choice,
 )
-from agent.state import get_user_state
+from agent.redis_state import get_user_state
 from audio.audio_generator import change_music_tone
 logger = logging.getLogger(__name__)
 

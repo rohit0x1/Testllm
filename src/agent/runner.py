@@ -10,7 +10,7 @@ from agent.tools import generate_scene_image
 
 from agent.llm_graph import GraphState, llm_game_graph
 from agent.models import UserState
-from agent.state import get_user_state
+from agent.redis_state import get_user_state
 
 logger = logging.getLogger(__name__)
 
