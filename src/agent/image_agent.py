@@ -75,7 +75,7 @@ async def generate_image_prompt(user_hash: str, scene_description: str, last_cho
     """
     logger.info(f"Generating image prompt for the current scene: {scene_description}")
 
-    state = get_user_state(user_hash)
+    state = await get_user_state(user_hash)
     scene = GAME_STATE_PROMPT.format(
         lore=state.story_frame.lore,
         goal=state.story_frame.goal,
