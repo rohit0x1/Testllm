@@ -345,13 +345,6 @@ with gr.Blocks(
         ],
     )
 
-    game_choices.change(
-        fn=update_scene,
-        inputs=[local_storage, game_choices],
-        outputs=[game_text, game_image, game_choices, custom_choice],
-        concurrency_limit=CONCURRENCY_LIMIT,
-    )
-
     custom_choice.submit(
         fn=update_scene,
         inputs=[local_storage, custom_choice],
@@ -367,9 +360,10 @@ with gr.Blocks(
     )
     local_storage.change(
         fn=update_audio,
-        inputs=[local_storage],
+        inputs=[],
         outputs=[audio_out],
         concurrency_limit=CONCURRENCY_LIMIT,
     )
 
+demo.queue()
 demo.launch(ssr_mode=False)
