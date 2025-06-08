@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field
 from typing import Literal, Optional
 from agent.llm import create_light_llm
 from langchain_core.messages import SystemMessage, HumanMessage
-from agent.state import get_user_state, set_user_state
+from agent.redis_state import get_user_state, set_user_state
 from agent.prompts import GAME_STATE_PROMPT
 import logging
 

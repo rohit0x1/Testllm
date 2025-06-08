@@ -3,7 +3,7 @@ from agent.llm import create_light_llm
 from agent.prompts import GAME_STATE_PROMPT
 from langchain_core.messages import SystemMessage, HumanMessage
 import logging
-from agent.state import get_user_state, set_user_state
+from agent.redis_state import get_user_state, set_user_state
 
 logger = logging.getLogger(__name__)
 
