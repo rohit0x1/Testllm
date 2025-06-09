@@ -330,9 +330,7 @@ with gr.Blocks(
             game_image,
             game_choices,
             custom_choice,
-            ls_user_hash,
         ],
-        concurrency_limit=CONCURRENCY_LIMIT,
     )
 
     back_btn.click(
@@ -345,12 +343,18 @@ with gr.Blocks(
             error_message,
         ],
     )
+    
+    game_choices.change(
+        fn=update_scene,
+        inputs=[ls_user_hash, game_choices],
+        outputs=[game_text, game_image, game_choices, custom_choice],
+        concurrency_limit=CONCURRENCY_LIMIT,
+    )
 
     custom_choice.submit(
         fn=update_scene,
         inputs=[ls_user_hash, custom_choice],
         outputs=[game_text, game_image, game_choices, custom_choice],
-        concurrency_limit=CONCURRENCY_LIMIT,
     )
 
     demo.unload(cleanup_music_session)
@@ -363,9 +367,8 @@ with gr.Blocks(
         fn=update_audio,
         inputs=[ls_user_hash],
         outputs=[audio_out],
-        concurrency_limit=CONCURRENCY_LIMIT,
     )
 
 
-demo.queue()
+demo.queue(default_concurrency_limit=CONCURRENCY_LIMIT)
 demo.launch(ssr_mode=False)
