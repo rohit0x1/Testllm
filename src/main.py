@@ -5,8 +5,6 @@ from audio.audio_generator import (
     cleanup_music_session,
 )
 import logging
-from agent.llm_agent import process_user_input
-from images.image_generator import modify_image
 from agent.runner import process_step
 import uuid
 from game_constructor import (
@@ -17,9 +15,8 @@ from game_constructor import (
     load_character_suggestion,
     start_game_with_settings,
 )
-import asyncio
-from game_setting import get_user_story
-from config import settings
+
+CONCURRENCY_LIMIT = 100
 
 
 logger = logging.getLogger(__name__)
@@ -37,10 +34,11 @@ async def return_to_constructor(user_hash: str):
         gr.update(visible=False),  # game_interface
         gr.update(visible=False),  # error_message
     )
-
+    
 async def generate_user_hash():
-    new_hash = str(uuid.uuid4())
-    return gr.update(value=new_hash)
+    hash = str(uuid.uuid4())
+    logger.info(f"Generated user hash: {hash}")
+    return gr.update(value=hash)
 
 async def update_scene(user_hash: str, choice):
     logger.info(f"Updating scene with choice: {choice}")
@@ -333,6 +331,7 @@ with gr.Blocks(
             game_choices,
             custom_choice,
         ],
+        concurrency_limit=CONCURRENCY_LIMIT,
     )
 
     back_btn.click(
@@ -350,21 +349,27 @@ with gr.Blocks(
         fn=update_scene,
         inputs=[local_storage, game_choices],
         outputs=[game_text, game_image, game_choices, custom_choice],
+        concurrency_limit=CONCURRENCY_LIMIT,
     )
 
     custom_choice.submit(
         fn=update_scene,
         inputs=[local_storage, custom_choice],
         outputs=[game_text, game_image, game_choices, custom_choice],
+        concurrency_limit=CONCURRENCY_LIMIT,
     )
-
-    demo.load(fn=generate_user_hash, outputs=[local_storage])
 
     demo.unload(cleanup_music_session)
     demo.load(
+        fn=generate_user_hash,
+        inputs=[],
+        outputs=[local_storage],
+    )
+    local_storage.change(
         fn=update_audio,
         inputs=[local_storage],
         outputs=[audio_out],
+        concurrency_limit=CONCURRENCY_LIMIT,
     )
 
 demo.launch(ssr_mode=False)

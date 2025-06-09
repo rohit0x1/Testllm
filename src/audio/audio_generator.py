@@ -14,6 +14,7 @@ client = genai.Client(api_key=settings.gemini_api_key.get_secret_value(), http_o
 
 async def generate_music(user_hash: str, music_tone: str, receive_audio):
     if user_hash in sessions:
+        logger.info(f"Music generation already started for user hash {user_hash}, skipping new generation")
         return
     async with (
         client.aio.live.music.connect(model='models/lyria-realtime-exp') as session,
@@ -85,6 +86,10 @@ async def cleanup_music_session(user_hash: str):
 
 def update_audio(user_hash):
     """Continuously stream audio from the queue as WAV bytes."""
+    if user_hash == "":
+        return
+    
+    logger.info(f"Starting audio update loop for user hash: {user_hash}")
     while True:
         if user_hash not in sessions:
             time.sleep(0.5)
