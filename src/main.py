@@ -231,10 +231,6 @@ with gr.Blocks(
                     start_btn = gr.Button("▶️ Start Game", variant="primary", size="lg")
 
     with gr.Column(visible=False, elem_id="game-interface") as game_interface:
-        gr.Markdown("# 🎮 Your Interactive Story")
-
-        with gr.Row():
-            gr.Markdown("### Playing your custom game!")
         back_btn = gr.Button(
             "⬅️ Back to Constructor",
             variant="secondary",
