@@ -136,7 +136,7 @@ with gr.Blocks(
     with gr.Column(visible=False, elem_id="loading-indicator") as loading_indicator:
         gr.HTML("<div class='loading-text'>🚀 Starting your adventure...</div>")
 
-    local_storage = gr.BrowserState("", "user_hash")
+    ls_user_hash = gr.BrowserState("", "user_hash")
 
     # Constructor Interface (visible by default)
     with gr.Column(
@@ -313,7 +313,7 @@ with gr.Blocks(
     start_btn.click(
         fn=start_game_with_music,
         inputs=[
-            local_storage,
+            ls_user_hash,
             setting_description,
             char_name,
             char_age,
@@ -330,13 +330,14 @@ with gr.Blocks(
             game_image,
             game_choices,
             custom_choice,
+            ls_user_hash,
         ],
         concurrency_limit=CONCURRENCY_LIMIT,
     )
 
     back_btn.click(
         fn=return_to_constructor,
-        inputs=[local_storage],
+        inputs=[ls_user_hash],
         outputs=[
             loading_indicator,
             constructor_interface,
@@ -345,16 +346,9 @@ with gr.Blocks(
         ],
     )
 
-    game_choices.change(
-        fn=update_scene,
-        inputs=[local_storage, game_choices],
-        outputs=[game_text, game_image, game_choices, custom_choice],
-        concurrency_limit=CONCURRENCY_LIMIT,
-    )
-
     custom_choice.submit(
         fn=update_scene,
-        inputs=[local_storage, custom_choice],
+        inputs=[ls_user_hash, custom_choice],
         outputs=[game_text, game_image, game_choices, custom_choice],
         concurrency_limit=CONCURRENCY_LIMIT,
     )
@@ -363,13 +357,15 @@ with gr.Blocks(
     demo.load(
         fn=generate_user_hash,
         inputs=[],
-        outputs=[local_storage],
+        outputs=[ls_user_hash],
     )
-    local_storage.change(
+    ls_user_hash.change(
         fn=update_audio,
-        inputs=[local_storage],
+        inputs=[ls_user_hash],
         outputs=[audio_out],
         concurrency_limit=CONCURRENCY_LIMIT,
     )
 
+
+demo.queue()
 demo.launch(ssr_mode=False)
