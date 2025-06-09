@@ -6,7 +6,7 @@ from datetime import datetime
 import logging
 import asyncio
 import gradio as gr
-
+from config import settings
 from services.google import GoogleClientFactory
 
 logger = logging.getLogger(__name__)
@@ -58,7 +58,7 @@ async def generate_image(prompt: str) -> tuple[str, str] | None:
                         safety_settings=safety_settings,
                     ),
                 ),
-                40,
+                settings.request_timeout,
             )
 
         # Process the response parts
@@ -125,7 +125,7 @@ async def modify_image(image_path: str, modification_prompt: str) -> str | None:
                         safety_settings=safety_settings,
                     ),
                 ),
-                40,
+                settings.request_timeout,
             )
 
         # Process the response parts
