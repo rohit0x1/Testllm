@@ -10,6 +10,12 @@ html, body {
 .constructor-page {
     height: 100vh !important;
     overflow-y: auto !important;
+    padding-bottom: var(--size-8);
+    padding-right: var(--size-8);
+}
+
+.app {
+    padding-right: 0 !important;
 }
 
 gradio-app {
