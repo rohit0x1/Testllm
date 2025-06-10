@@ -94,8 +94,11 @@ async def cleanup_music_session(user_hash: str):
     if user_hash in sessions:
         logger.info(f"Cleaning up music session for user hash {user_hash}")
         session = sessions[user_hash]["session"]
-        await asyncio.wait_for(session.stop(), settings.request_timeout)
-        await asyncio.wait_for(session.close(), settings.request_timeout)
+        try:
+            await asyncio.wait_for(session.stop(), settings.request_timeout)
+            await asyncio.wait_for(session.close(), settings.request_timeout)
+        except Exception as e:
+            logger.error(f"Error stopping music session for user hash {user_hash}: {e}")
         del sessions[user_hash]
 
 
