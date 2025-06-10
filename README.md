@@ -7,7 +7,7 @@ sdk: gradio
 sdk_version: 5.32.0
 python_version: "3.11"
 app_file: src/app.py
-pinned: false
+pinned: true
 license: mit
 ---
 
