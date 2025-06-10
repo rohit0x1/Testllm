@@ -17,7 +17,7 @@ from game_constructor import (
 )
 from app_description import app_description
 
-CONCURRENCY_LIMIT = 100
+CONCURRENCY_LIMIT = 10000
 
 
 logger = logging.getLogger(__name__)
