@@ -15,6 +15,7 @@ from game_constructor import (
     load_character_suggestion,
     start_game_with_settings,
 )
+from app_description import app_description
 
 CONCURRENCY_LIMIT = 100
 
@@ -34,11 +35,13 @@ async def return_to_constructor(user_hash: str):
         gr.update(visible=False),  # game_interface
         gr.update(visible=False),  # error_message
     )
-    
+
+
 async def generate_user_hash():
     hash = str(uuid.uuid4())
     logger.info(f"Generated user hash: {hash}")
     return gr.update(value=hash)
+
 
 async def update_scene(user_hash: str, choice):
     logger.info(f"Updating scene with choice: {choice}")
@@ -142,18 +145,16 @@ with gr.Blocks(
     with gr.Column(
         visible=True, elem_id="constructor-interface", elem_classes=["constructor-page"]
     ) as constructor_interface:
-        gr.Markdown("# 🎮 Interactive Game Constructor")
-        gr.Markdown(
-            "Create your own interactive story game by defining the setting, character, and genre!"
-        )
+        with gr.Row():
+            app_description()
 
-        # Error message area
-        error_message = gr.Textbox(
-            label="⚠️ Error",
-            visible=False,
-            interactive=False,
-            elem_classes=["error-message"],
-        )
+        with gr.Row():
+            error_message = gr.Textbox(
+                label="⚠️ Error",
+                visible=False,
+                interactive=False,
+                elem_classes=["error-message"],
+            )
 
         with gr.Row():
             with gr.Column(scale=2):
@@ -339,7 +340,7 @@ with gr.Blocks(
             error_message,
         ],
     )
-    
+
     game_choices.change(
         fn=update_scene,
         inputs=[ls_user_hash, game_choices],
