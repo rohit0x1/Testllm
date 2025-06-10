@@ -140,7 +140,7 @@ with gr.Blocks(
 
     # Constructor Interface (visible by default)
     with gr.Column(
-        visible=True, elem_id="constructor-interface"
+        visible=True, elem_id="constructor-interface", elem_classes=["constructor-page"]
     ) as constructor_interface:
         gr.Markdown("# 🎮 Interactive Game Constructor")
         gr.Markdown(
