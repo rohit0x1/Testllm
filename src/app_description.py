@@ -38,5 +38,5 @@ def app_description():
             ---
     
             ## 🤖 Powered by the **Gradio Agents & MCP Hackathon 2025**
-            Created as an entry for the official [Gradio Agents & MCP Hackathon](https://huggingface.co/spaces/Agents-MCP-Hackathon) – June 2-10 2025.
+            Created as an entry for the official [Gradio Agents & MCP Hackathon](https://huggingface.co/Agents-MCP-Hackathon) – June 2-10 2025.
             """)
