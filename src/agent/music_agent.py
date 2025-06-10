@@ -38,9 +38,6 @@ class MusicPrompt(BaseModel):
     prompt: str
 
 
-llm = create_light_llm(0.1).with_structured_output(MusicPrompt)
-
-
 async def generate_music_prompt(user_hash: str, scene_description: str, last_choice = "No choice yet") -> str:
     logger.info(f"Generating music prompt for the current scene: {scene_description}")
 
@@ -54,6 +51,8 @@ async def generate_music_prompt(user_hash: str, scene_description: str, last_cho
         last_choice=last_choice,
         scene_description=scene_description
     )
+    
+    llm = create_light_llm(0.1).with_structured_output(MusicPrompt)
     
     response = await with_retries(lambda: llm.ainvoke(
         [SystemMessage(content=system_prompt), HumanMessage(content=scene)]

@@ -66,9 +66,6 @@ class ChangeScene(BaseModel):
     )
     scene_description: Optional[str] = None
 
-
-image_prompt_generator_llm = create_light_llm(0.1).with_structured_output(ChangeScene)
-
 async def generate_image_prompt(user_hash: str, scene_description: str, last_choice = "No choice yet") -> ChangeScene:
     """
     Generates a detailed image prompt string based on a scene description.
@@ -86,6 +83,8 @@ async def generate_image_prompt(user_hash: str, scene_description: str, last_cho
         last_choice=last_choice,
         scene_description=scene_description
     )
+    
+    image_prompt_generator_llm = create_light_llm(0.1).with_structured_output(ChangeScene)
 
     response = await with_retries(lambda: image_prompt_generator_llm.ainvoke(
         [
