@@ -2,6 +2,7 @@
 title: LLMGameHub
 emoji: "🎮"
 colorFrom: yellow
+short_description: Create an AI-powered game based on your own ideas
 colorTo: green
 sdk: gradio
 sdk_version: 5.32.0
