@@ -3,7 +3,8 @@ from agent.llm import create_light_llm
 from agent.prompts import GAME_STATE_PROMPT
 from langchain_core.messages import SystemMessage, HumanMessage
 import logging
-from agent.redis_state import get_user_state, set_user_state
+from agent.redis_state import get_user_state
+from agent.utils import with_retries
 
 logger = logging.getLogger(__name__)
 
@@ -54,8 +55,8 @@ async def generate_music_prompt(user_hash: str, scene_description: str, last_cho
         scene_description=scene_description
     )
     
-    response = await llm.ainvoke(
+    response = await with_retries(lambda: llm.ainvoke(
         [SystemMessage(content=system_prompt), HumanMessage(content=scene)]
-    )
-    logger.info(f"Music prompt generated")
+    ))
+    logger.info("Music prompt generated")
     return response.prompt
