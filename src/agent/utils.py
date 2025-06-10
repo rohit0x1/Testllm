@@ -4,6 +4,8 @@ import asyncio
 import logging
 from typing import Awaitable, Callable, TypeVar
 
+from src.config import settings
+
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
@@ -12,7 +14,7 @@ T = TypeVar("T")
 async def with_retries(
     awaitable_factory: Callable[[], Awaitable[T]],
     retries: int = 3,
-    timeout: int = 15,
+    timeout: int = settings.request_timeout,
 ) -> T:
     """Execute an awaitable with retries and timeout.
 
@@ -26,6 +28,6 @@ async def with_retries(
         try:
             return await asyncio.wait_for(awaitable_factory(), timeout=timeout)
         except Exception as e:
-            logger.warning(f"Attempt {attempt + 1}/{retries} failed with error: {e}")
+            logger.warning(f"Attempt {attempt + 1}/{retries} failed with error: {str(e)}")
             last_exception = e
     raise last_exception from last_exception 
