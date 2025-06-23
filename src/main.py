@@ -357,7 +357,6 @@ with gr.Blocks(
         outputs=[game_text, game_image, game_choices, custom_choice],
     )
 
-    demo.unload(cleanup_music_session)
     demo.load(
         fn=generate_user_hash,
         inputs=[],
