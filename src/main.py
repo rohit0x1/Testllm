@@ -118,6 +118,7 @@ async def start_game_with_music(
         gr.update(),
         gr.update(),  # game components unchanged
         gr.update(),  # custom choice unchanged
+        gr.update(), 
     )
 
     # First, get the game interface updates
@@ -143,6 +144,7 @@ with gr.Blocks(
         gr.HTML("<div class='loading-text'>🚀 Starting your adventure...</div>")
 
     ls_user_hash = gr.BrowserState("", "user_hash")
+    ls_game_started = gr.BrowserState(False, "game_started")
 
     # Constructor Interface (visible by default)
     with gr.Column(
@@ -330,6 +332,7 @@ with gr.Blocks(
             game_image,
             game_choices,
             custom_choice,
+            ls_game_started,
         ],
     )
 
@@ -362,9 +365,9 @@ with gr.Blocks(
         inputs=[],
         outputs=[ls_user_hash],
     )
-    ls_user_hash.change(
+    ls_game_started.change(
         fn=update_audio,
-        inputs=[ls_user_hash],
+        inputs=[ls_user_hash, ls_game_started],
         outputs=[audio_out],
     )
 

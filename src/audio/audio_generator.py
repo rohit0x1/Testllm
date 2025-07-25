@@ -98,21 +98,17 @@ async def cleanup_music_session(user_hash: str):
         del sessions[user_hash]
 
 
-async def update_audio(user_hash: str, request: gr.Request):
+async def update_audio(user_hash: str, game_started: bool):
     """
     Continuously stream audio from the queue as WAV bytes, and clean up
     when the user disconnects.
     """
-    if user_hash == "":
+    if user_hash == "" or not game_started:
         return
 
     logger.info(f"Starting audio update loop for user hash: {user_hash}")
     try:
         while True:
-            if await request.request.is_disconnected():
-                logger.info(f"Client disconnected for user hash {user_hash}.")
-                break
-
             if user_hash not in sessions:
                 await asyncio.sleep(0.5)
                 continue

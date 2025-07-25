@@ -144,6 +144,7 @@ async def start_game_with_settings(
             gr.update(),
             gr.update(),  # game components unchanged
             gr.update(),  # custom choice
+            gr.update(),
         )
 
     character = Character(
@@ -183,4 +184,5 @@ async def start_game_with_settings(
         gr.update(value=scene_image),  # game_image
         gr.update(choices=scene_choices, value=None),  # game_choices
         gr.update(value="", visible=True),  # custom choice
+        gr.update(value=True), # game_started
     )
